@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You are invited to a Majlis</title>
+<meta name="description" content="A friend saved you a seat. Tap to join their 3D room.">
+<meta property="og:title" content="You are invited to a Majlis">
+<meta property="og:description" content="A friend saved you a seat. Tap to join their 3D room.">
+<meta property="og:image" content="https://korekproduction.github.io/majlis-join.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<style>
+  * { box-sizing: border-box; }
+  html { background: #04111c; }
+  body { margin: 0; min-height: 100vh; background: #04111c; color: #f7f0e3; text-align: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; }
+  .pic { height: 38vh; min-height: 210px; background: linear-gradient(180deg, rgba(4,17,28,.05) 40%, #04111c 100%), url(majlis-join-top.jpg) center 60% / cover; }
+  main { max-width: 430px; margin: -34px auto 0; padding: 0 22px 46px; position: relative; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-size: 32px; line-height: 1.2; margin: 0 0 8px; color: #e2bf85; text-wrap: balance; }
+  p { margin: 0 0 18px; color: #a3b6c3; }
+  .code { margin: 0 0 18px; padding: 15px; border: 1px solid rgba(226,191,133,.4); border-radius: 18px; background: #0d2231; }
+  .code small { display: block; color: #a3b6c3; }
+  .code b { font-size: 30px; letter-spacing: 4px; color: #e2bf85; direction: ltr; display: inline-block; user-select: all; -webkit-user-select: all; }
+  a.b, button { display: block; width: 100%; padding: 16px; border-radius: 18px; font-family: inherit; font-size: 17px; font-weight: 800; line-height: 1.3; text-decoration: none; border: 0; cursor: pointer; margin-bottom: 12px; }
+  .go { background: #12e0d0; color: #04111c; }
+  .line { background: none; color: #f7f0e3; border: 1px solid rgba(226,191,133,.5) !important; font-weight: 600 !important; }
+  a.b:focus-visible, button:focus-visible { outline: 3px solid #e2bf85; outline-offset: 3px; }
+  .note { font-size: 14px; margin-top: 20px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="pic" role="img" aria-label="A Majlis room in 3D"></div>
+<main>
+  <h1 id="t1">A friend saved you a seat</h1>
+  <p id="t2">Join their Majlis: a 3D room where you talk, play and sit together.</p>
+  <div id="has">
+    <a class="b go" id="open" href="#">Open Majlis 3D</a>
+    <div class="code"><small id="t3">Room code</small><b id="code"></b></div>
+    <button class="line" id="copy" type="button">Copy the code</button>
+  </div>
+  <p id="none" hidden>This link has no room code. Ask your friend to send the invitation again.</p>
+  <div id="stores" hidden>
+    <a class="b line" id="ios" href="https://apps.apple.com/app/id6854875763">Get it on the App Store</a>
+    <a class="b line" id="android" href="https://play.google.com/store/apps/details?id=com.korekproduction.majlis3d">Get it on Google Play</a>
+  </div>
+  <p class="note" id="t4"></p>
+</main>
+<script>
+(function () {
+  // Turn on when the app is in each store.
+  var IOS_LIVE = false, ANDROID_LIVE = false;
+  var $ = function (i) { return document.getElementById(i); };
+  var ar = /^ar/i.test(navigator.language || '');
+  var w = ar ? {
+    t1: 'صديقك حجز لك مكاناً', t2: 'ادخل مجلسه: غرفة ثلاثية الأبعاد تتحدثون وتلعبون وتجلسون فيها معاً.',
+    open: 'افتح Majlis 3D', t3: 'رمز الغرفة', copy: 'نسخ الرمز', done: 'تم النسخ',
+    none: 'هذا الرابط بلا رمز غرفة. اطلب من صديقك إرسال الدعوة مرة أخرى.',
+    ios: 'حمّله من App Store', android: 'حمّله من Google Play',
+    later: 'لم يفتح؟ افتح Majlis 3D، اضغط "ادخل برمز" والصق الرمز.',
+    soon: 'ليس لديك التطبيق؟ سيكون Majlis 3D في المتاجر قريباً.'
+  } : {
+    done: 'Copied',
+    later: 'Nothing opened? Open Majlis 3D, press "Join with a code" and paste the code.',
+    soon: 'No app yet? Majlis 3D is coming to the stores soon.'
+  };
+  if (ar) {
+    document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl';
+    ['t1', 't2', 'open', 't3', 'copy', 'none', 'ios', 'android'].forEach(function (i) { $(i).textContent = w[i]; });
+  }
+  function show() {
+    var c = decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    var ok = /^[A-HJ-NP-Z2-9]{8}$/.test(c);
+    $('has').hidden = !ok; $('none').hidden = ok; $('t2').hidden = !ok;
+    if (!ok) { $('t4').textContent = ''; return; }
+    var pretty = c.slice(0, 4) + '-' + c.slice(4);
+    $('code').textContent = pretty;
+    $('open').href = 'majlis3d://join/' + c;
+    $('t4').textContent = w.later + (IOS_LIVE || ANDROID_LIVE ? '' : ' ' + w.soon);
+    $('copy').onclick = function () {
+      var b = this, say = function () { b.textContent = w.done; };
+      if (navigator.clipboard) navigator.clipboard.writeText(pretty).then(say, function () {});
+    };
+  }
+  $('stores').hidden = !(IOS_LIVE || ANDROID_LIVE);
+  $('ios').hidden = !IOS_LIVE; $('android').hidden = !ANDROID_LIVE;
+  window.addEventListener('hashchange', show); show();
+})();
+</script>
+</body>
+</html>
